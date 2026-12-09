@@ -30,7 +30,7 @@ function SortableTaskCard({ task, index, isSelected, onClick }) {
             type="button"
             aria-label="Drag to reorder this card"
             className="
-            flex size-11 shrink-0 touch-none select-none
+            relative z-10 flex size-11 shrink-0 touch-none select-none
             items-center justify-center rounded-lg
             text-[#566478]
             cursor-grab active:cursor-grabbing
@@ -46,7 +46,18 @@ function SortableTaskCard({ task, index, isSelected, onClick }) {
             </span>
           </button>
 
-          <span className="text-xs text-[#566478]">You can drag me!</span>
+          <button
+            type="button"
+            onClick={onClick}
+            aria-label={`Edit ${task.title}`}
+            className=" cursor-pointer text-xs text-[#566478]
+            after:absolute after:inset-0 after:rounded-xl
+            focus-visible:outline-none focus-visible:after:ring-2
+            focus-visible:after:ring-[#3662E3]
+            "
+          >
+            You can drag me!
+          </button>
         </div>
       )}
 
@@ -56,7 +67,7 @@ function SortableTaskCard({ task, index, isSelected, onClick }) {
         icon={task.icon}
         status={task.status}
         isSelected={isSelected}
-        onClick={onClick}
+        onClick={isTodo ? undefined : onClick}
       />
     </div>
   );
