@@ -8,43 +8,20 @@ import AddTaskCard from "../components/AddTaskCard";
 import TaskModal from "../components/TaskModal";
 import { useState } from "react";
 
-const initialTasks = [
-  {
-    id: "task-1",
-    title: "Task in Progress",
-    description: "",
-    icon: "⏰",
-    status: "progress",
-  },
-  {
-    id: "task-2",
-    title: "Task Completed",
-    description: "",
-    icon: "🏋️",
-    status: "completed",
-  },
-  {
-    id: "task-3",
-    title: "Task Won't Do",
-    description: "",
-    icon: "☕",
-    status: "wontdo",
-  },
-  {
-    id: "task-4",
-    title: "Task To Do",
-    description: "Work on a Challenge on devChallenges.io, learn TypeScript.",
-    icon: "📚",
-    status: "todo",
-  },
-];
+import { useDispatch, useSelector } from "react-redux";
+import { updateBoardDetails } from "../features/board/boardSlice";
+
+import initialTasks from "../features/tasks/initialTasks";
 
 function BoardPage() {
-  // Board Header State
-  const [board, setBoard] = useState({
-    title: "My Task Board",
-    description: "Tasks to keep organised",
-  });
+  //   Previous version: BoardPage held the board details locally.
+  //   const [board, setBoard] = useState({
+  //     title: "My Task Board",
+  //     description: "Tasks to keep organised",
+  //   });
+
+  const board = useSelector((state) => state.board);
+  const dispatch = useDispatch();
 
   // Live task data
   const [tasks, setTasks] = useState(initialTasks);
@@ -127,7 +104,9 @@ function BoardPage() {
 
   // Commit the values received from BoardHeader
   function handleSaveBoard(boardData) {
-    setBoard(boardData);
+    // setBoard(boardData); // previous version: updates local React state
+
+    dispatch(updateBoardDetails(boardData));
   }
 
   function handleDragEnd(event) {
