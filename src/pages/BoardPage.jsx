@@ -25,13 +25,13 @@ function BoardPage() {
   //     description: "Tasks to keep organised",
   //   });
 
-  const board = useSelector((state) => state.board);
-  const dispatch = useDispatch();
-
   // Live task data
   // const [tasks, setTasks] = useState(initialTasks);
-
+  
+  // REDUX store access using useSelector (provided by <Provider> in main.jsx) 
+  const board = useSelector((state) => state.board);
   const tasks = useSelector((state) => state.tasks);
+  const dispatch = useDispatch();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
