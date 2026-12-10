@@ -11,7 +11,12 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { updateBoardDetails } from "../features/board/boardSlice";
 
-import initialTasks from "../features/tasks/initialTasks";
+import {
+  addTask,
+  updateTask,
+  deleteTask,
+  reorderTask,
+} from "../features/tasks/tasksSlice";
 
 function BoardPage() {
   //   Previous version: BoardPage held the board details locally.
@@ -24,7 +29,10 @@ function BoardPage() {
   const dispatch = useDispatch();
 
   // Live task data
-  const [tasks, setTasks] = useState(initialTasks);
+  // const [tasks, setTasks] = useState(initialTasks);
+
+  const tasks = useSelector((state) => state.tasks);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
 
@@ -54,111 +62,154 @@ function BoardPage() {
     setIsModalOpen(true);
   }
 
+  // function handleSaveTask(taskData) {
+  //   if (selectedTaskId === null) {
+  //     // CREATE NEW TASK
+  //     const newTask = {
+  //       id: crypto.randomUUID(),
+  //       ...taskData,
+  //     };
+
+  //     setTasks((currentTasks) => [...currentTasks, newTask]);
+  //   } else {
+  //     // UPDATE EXISTING TASK -> only if ID matches, shallow copy currentTask with new taskData
+  //     setTasks((currentTasks) =>
+  //       currentTasks.map((task) => {
+  //         if (task.id !== selectedTaskId) {
+  //           return task;
+  //         }
+  //         // Property order matters: the final status overrides any status (taskcard colors) supplied through taskData
+  //         return {
+  //           ...task,
+  //           ...taskData,
+  //           status: task.status === "todo" ? "todo" : taskData.status, // preserving the gray card's status
+  //         };
+  //       }),
+  //     );
+  //   }
+
+  //   handleCloseModal();
+  // }
+
+  // REDUCER Task Save Handler: Dispatch add or update
   function handleSaveTask(taskData) {
     if (selectedTaskId === null) {
-      // CREATE NEW TASK
       const newTask = {
-        id: crypto.randomUUID(),
         ...taskData,
+        id: crypto.randomUUID(),
       };
 
-      setTasks((currentTasks) => [...currentTasks, newTask]);
+      dispatch(addTask(newTask));
     } else {
-      // UPDATE EXISTING TASK -> only if ID matches, shallow copy currentTask with new taskData
-      setTasks((currentTasks) =>
-        currentTasks.map((task) => {
-          if (task.id !== selectedTaskId) {
-            return task;
-          }
-          // Property order matters: the final status overrides any status (taskcard colors) supplied through taskData
-          return {
-            ...task,
-            ...taskData,
-            status: task.status === "todo" ? "todo" : taskData.status, // preserving the gray card's status
-          };
-        }),
-      );
+      dispatch(updateTask({ id: selectedTaskId, taskData }));
     }
 
     handleCloseModal();
   }
 
+  // function handleDeleteTask() {
+  //   // New unsaved task
+  //   if (selectedTaskId === null) {
+  //     handleCloseModal();
+  //     return;
+  //   }
+
+  //   if (selectedTask?.status === "todo") {
+  //     return;
+  //   }
+
+  //   // Existing task: filter() creates a new array by keeping only the items where the callback returns true
+  //   setTasks((currentTasks) =>
+  //     currentTasks.filter((task) => task.id !== selectedTaskId),
+  //   );
+
+  //   handleCloseModal();
+  // }
+
+  // REDUCER Task Delete Handler: Dispatch delete
   function handleDeleteTask() {
-    // New unsaved task
     if (selectedTaskId === null) {
       handleCloseModal();
       return;
     }
 
-    if (selectedTask?.status === "todo") {
-      return;
-    }
+    if (selectedTask?.status === "todo") return;
 
-    // Existing task: filter() creates a new array by keeping only the items where the callback returns true
-    setTasks((currentTasks) =>
-      currentTasks.filter((task) => task.id !== selectedTaskId),
-    );
-
+    dispatch(deleteTask(selectedTaskId));
     handleCloseModal();
   }
 
-  // Commit the values received from BoardHeader
+
+  // REDUCER Board Save Handler: Dispatch updated title and description
   function handleSaveBoard(boardData) {
     // setBoard(boardData); // previous version: updates local React state
 
     dispatch(updateBoardDetails(boardData));
   }
 
+  // function handleDragEnd(event) {
+  //   // A canceled drag should not change our task data
+  //   if (event.canceled) {
+  //     return;
+  //   }
+
+  //   const { source, target } = event.operation;
+
+  //   // Make sure this was a sortable drag with a destination
+  //   if (!isSortable(source) || !target) {
+  //     return;
+  //   }
+
+  //   // Capture the ID and destination before updating state
+  //   const movingId = source.id;
+  //   const destinationIndex = source.index;
+
+  //   setTasks((currentTasks) => {
+  //     const currentIndex = currentTasks.findIndex(
+  //       (task) => task.id === movingId,
+  //     );
+
+  //     // Protect against unknown cards or invalid destinations.
+  //     if (
+  //       currentIndex === -1 ||
+  //       destinationIndex < 0 ||
+  //       destinationIndex >= currentTasks.length
+  //     ) {
+  //       return currentTasks;
+  //     }
+
+  //     // Only the permanent gray card can be reordered directly
+  //     if (
+  //       currentTasks[currentIndex].status !== "todo" ||
+  //       currentIndex === destinationIndex
+  //     ) {
+  //       return currentTasks;
+  //     }
+
+  //     // Copy the array so we do not mutate React state
+  //     const reorderedTasks = [...currentTasks];
+
+  //     // Remove the gray card from its previous position
+  //     const [movingTask] = reorderedTasks.splice(currentIndex, 1);
+
+  //     // Insert it at its new position
+  //     reorderedTasks.splice(destinationIndex, 0, movingTask);
+
+  //     return reorderedTasks;
+  //   });
+  // }
+
+  // REDUCER Drag-end Handler: Dispatch move gray card ID to destination index
   function handleDragEnd(event) {
-    // A canceled drag should not change our task data
-    if (event.canceled) {
-      return;
-    }
+    if (event.canceled) return;
 
     const { source, target } = event.operation;
+    if (!isSortable(source) || !target) return;
 
-    // Make sure this was a sortable drag with a destination
-    if (!isSortable(source) || !target) {
-      return;
-    }
-
-    // Capture the ID and destination before updating state
     const movingId = source.id;
     const destinationIndex = source.index;
 
-    setTasks((currentTasks) => {
-      const currentIndex = currentTasks.findIndex(
-        (task) => task.id === movingId,
-      );
-
-      // Protect against unknown cards or invalid destinations.
-      if (
-        currentIndex === -1 ||
-        destinationIndex < 0 ||
-        destinationIndex >= currentTasks.length
-      ) {
-        return currentTasks;
-      }
-
-      // Only the permanent gray card can be reordered directly
-      if (
-        currentTasks[currentIndex].status !== "todo" ||
-        currentIndex === destinationIndex
-      ) {
-        return currentTasks;
-      }
-
-      // Copy the array so we do not mutate React state
-      const reorderedTasks = [...currentTasks];
-
-      // Remove the gray card from its previous position
-      const [movingTask] = reorderedTasks.splice(currentIndex, 1);
-
-      // Insert it at its new position
-      reorderedTasks.splice(destinationIndex, 0, movingTask);
-
-      return reorderedTasks;
-    });
+    dispatch(reorderTask({ movingId, destinationIndex }));
   }
 
   return (
