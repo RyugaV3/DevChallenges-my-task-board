@@ -4,7 +4,7 @@ function AddTaskCard({ onClick, isSelected }) {
       type="button"
       onClick={onClick}
       className={`
-        flex min-h-21 w-full items-center gap-4 rounded-xl bg-[#F5E8D5] p-4 text-left
+        flex min-h-21 w-full cursor-pointer items-center gap-4 rounded-xl bg-[#F5E8D5] p-4 text-left
         ${isSelected ? "ring-2 ring-[#3662E3]" : ""}
         `}
     >

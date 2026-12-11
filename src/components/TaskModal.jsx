@@ -10,10 +10,19 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
   const [icon, setIcon] = useState(task?.icon ?? "");
   const [status, setStatus] = useState(task?.status ?? "");
 
+  // Track whether the user has attempted to save
+  const [hasAttemptedSave, setHasAttemptedSave] = useState(false);
+
+  // Derived validation errors
+  const titleError = hasAttemptedSave && !title.trim();
+  const statusError = hasAttemptedSave && !isTodo && !status;
+
   function handleSave() {
-    // icon is optional
-    if (!title.trim() || !status) {
-      return;
+    setHasAttemptedSave(true)
+
+    // Prevent saving invalid task data
+    if (!title.trim() || (!isTodo && !status)) {
+      return
     }
 
     // New data
@@ -35,6 +44,7 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/20 p-4">
       <section className="flex h-full w-full max-w-170 flex-col rounded-2xl bg-white p-6 shadow-xl">
+       
         {/* TASK MODAL HEADER */}
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">Task details</h2>
@@ -55,6 +65,7 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
 
         {/* MAIN CONTENT */}
         <div className="mt-6 flex flex-1 flex-col gap-5">
+          
           {/* TASK NAME */}
           <div>
             <label className="text-xs font-medium text-[#97A3B6]">
@@ -67,6 +78,12 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
               onChange={(event) => setTitle(event.target.value)}
               className="mt-2 w-full rounded-lg border-2 border-[#E3E8EF] px-4 py-3 text-base outline-none focus:border-[#3662E3]"
             />
+
+            {titleError && (
+              <p role="alert" className="mt-1 text-sm text-[#B42318]">
+                Enter a task name.
+              </p>
+            )}
           </div>
 
           {/* DESCRIPTION */}
@@ -109,6 +126,7 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
               <p className="text-xs font-medium text-[#97A3B6]">Status</p>
 
               <div className="mt-2.5 grid grid-cols-2 gap-3">
+
                 {/* IN PROGRESS */}
                 <button
                   type="button"
@@ -202,6 +220,12 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
                   )}
                 </button>
               </div>
+
+              {statusError && (
+                <p role="alert" className="mt-1 text-sm text-[#B42318]">
+                  Select a task status.
+                </p>
+              )}
             </div>
           )}
         </div>
