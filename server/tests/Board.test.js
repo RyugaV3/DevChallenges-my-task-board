@@ -71,7 +71,7 @@ test("Rejects more than 10 regular tasks", async () => {
   for (let i = 0; i < 8; i++) {
     board.tasks.push({
       title: `Task ${i + 4}`,
-      stauts: "progress",
+      status: "progress",
     });
   }
 
