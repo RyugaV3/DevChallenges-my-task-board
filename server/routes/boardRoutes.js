@@ -3,7 +3,7 @@ import {
   createBoard,
   getBoard,
   updateBoard,
-} from "../controllers/boardController";
+} from "../controllers/boardController.js";
 
 // Initialize Express router
 const router = express.Router();
