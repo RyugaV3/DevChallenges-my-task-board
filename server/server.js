@@ -4,6 +4,7 @@ import cors from "cors";
 
 import connectDB from "./config/db.js";
 import boardRoutes from "./routes/boardRoutes.js";
+import taskRoutes from "./routes/taskRoutes.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 // Initialize Express Application
@@ -22,6 +23,9 @@ app.use(express.json());
 // Board API routes
 app.use("/api/boards", boardRoutes);
 
+// Task API routes
+app.use("/api/boards/:boardId/tasks", taskRoutes);
+
 // Health check endpoint
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -33,7 +37,7 @@ app.get("/api/health", (req, res) => {
 // We register errorHandler here in server.js using app.use().
 // Express recognizes it as error-handling middleware because it declares four parameters: (error, req, res, next).
 //
-// In Express 5, when an async controller throws an error or its returned promise is rejected, 
+// In Express 5, when an async controller throws an error or its returned promise is rejected,
 // Express automatically calls next(error) and forwards the error to this registered middleware.
 //
 // Therefore, individual controllers do not need to import errorHandler or repeat the same try...catch logic.
