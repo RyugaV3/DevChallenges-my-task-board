@@ -19,7 +19,7 @@ export async function createTask(req, res) {
   const { title, description = "", icon = "", status } = req.body ?? {};
 
   // Validate task title
-  if (typeof title != "string" || !title.trim()) {
+  if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({
       message: "A task title is required.",
     });
@@ -163,11 +163,11 @@ export async function updateTask(req, res) {
   }
 
   if (icon !== undefined) {
-    task.icon == icon;
+    task.icon = icon;
   }
 
   if (!isTodo && status !== undefined) {
-    task.status == status;
+    task.status = status;
   }
 
   await board.save();
