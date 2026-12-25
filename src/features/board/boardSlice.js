@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
+  id: null,
   title: "My Task Board",
   description: "Tasks to keep organised",
 };
