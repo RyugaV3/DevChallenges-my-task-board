@@ -18,6 +18,8 @@ import {
   reorderTask,
 } from "../features/tasks/tasksSlice";
 
+import { updateBoard } from "../services/boardApi";
+
 function BoardPage() {
   //   Previous version: BoardPage held the board details locally.
   //   const [board, setBoard] = useState({
@@ -27,8 +29,8 @@ function BoardPage() {
 
   // Live task data
   // const [tasks, setTasks] = useState(initialTasks);
-  
-  // REDUX store access using useSelector (provided by <Provider> in main.jsx) 
+
+  // REDUX store access using useSelector (provided by <Provider> in main.jsx)
   const board = useSelector((state) => state.board);
   const tasks = useSelector((state) => state.tasks);
   const dispatch = useDispatch();
@@ -139,13 +141,19 @@ function BoardPage() {
     handleCloseModal();
   }
 
+  // FULLSTACK: Save to MongoDB and update Redux
+  async function handleSaveBoard(boardData) {
+    const savedBoard = await updateBoard(board.id, boardData);
 
-  // REDUCER Board Save Handler: Dispatch updated title and description
-  function handleSaveBoard(boardData) {
-    // setBoard(boardData); // previous version: updates local React state
-
-    dispatch(updateBoardDetails(boardData));
+    dispatch(updateBoardDetails(savedBoard));
   }
+
+  // // REDUCER Board Save Handler: Dispatch updated title and description
+  // function handleSaveBoard(boardData) {
+  //   // setBoard(boardData); // previous version: updates local React state
+
+  //   dispatch(updateBoardDetails(boardData));
+  // }
 
   // function handleDragEnd(event) {
   //   // A canceled drag should not change our task data

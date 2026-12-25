@@ -8,7 +8,16 @@ const initialState = {
 const boardSlice = createSlice({
   name: "board",
   initialState,
+
   reducers: {
+    // Receive board details from the backend
+    boardReceived(state, action) {
+      state.id = action.payload.id;
+      state.title = action.payload.title;
+      state.description = action.payload.description;
+    },
+
+    // Update board details locally
     updateBoardDetails(state, action) {
       state.title = action.payload.title;
       state.description = action.payload.description;
@@ -16,5 +25,5 @@ const boardSlice = createSlice({
   },
 });
 
-export const { updateBoardDetails } = boardSlice.actions;
+export const { boardReceived, updateBoardDetails } = boardSlice.actions;
 export default boardSlice.reducer; // default export

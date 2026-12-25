@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { boardReceived } from "../board/boardSlice";
 import initialTasks from "./initialTasks";
 
 const tasksSlice = createSlice({
@@ -50,6 +51,15 @@ const tasksSlice = createSlice({
       const [movingTask] = state.splice(currentIndex, 1);
       state.splice(destinationIndex, 0, movingTask);
     },
+  },
+
+  // Receive the task array when a board is loaded
+  // Whenever someone dispatches boardReceived,
+  // take the tasks from its payload and replace our current task array with them
+  extraReducers: (builder) => {
+    builder.addCase(boardReceived, (state, action) => {
+      return action.payload.tasks; // replaces the complete array
+    });
   },
 });
 

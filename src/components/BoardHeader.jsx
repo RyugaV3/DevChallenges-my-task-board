@@ -10,34 +10,54 @@ function BoardHeader({ title, description, onSave }) {
   // Store the error message for an invalid title.
   const [titleError, setTitleError] = useState("");
 
+  // Track whether backend is currently saving the board
+  // Prevents users from modifying the form while their previous changes are being saved
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Store error messages if the backend request fails
+  const [saveError, setSaveError] = useState("");
+
   function handleStartEditing() {
     setDraftTitle(title);
     setDraftDescription(description);
     setTitleError(""); // clears the previous error message
+    setSaveError("");
     setIsEditing(true);
   }
 
   function handleCancel() {
     setTitleError("");
+    setSaveError("");
     setIsEditing(false);
   }
 
-  function handleSave(event) {
+  async function handleSave(event) {
     event.preventDefault();
 
+    // Prevent duplicate submissions
+    if (isSaving) return;
+
+    // Reject titles containing only whitespace
     if (!draftTitle.trim()) {
-      // detects board header white spaces errors
       setTitleError("Enter a board title.");
       return;
     }
 
-    onSave({
-      title: draftTitle.trim(),
-      description: draftDescription.trim(),
-    });
-
     setTitleError("");
-    setIsEditing(false);
+    setSaveError("");
+    setIsSaving(true);
+
+    try {
+      await onSave({
+        title: draftTitle.trim(),
+        description: draftDescription.trim(),
+      });
+      setIsEditing(false);
+    } catch {
+      setSaveError("Unable to save board. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -62,6 +82,7 @@ function BoardHeader({ title, description, onSave }) {
               maxLength={30}
               required // browser built in validation message
               autoFocus // start typing without clicking input
+              disabled={isSaving}
               value={draftTitle}
               onChange={(event) => {
                 setDraftTitle(event.target.value);
@@ -101,6 +122,7 @@ function BoardHeader({ title, description, onSave }) {
               id="board-description"
               type="text"
               maxLength={50}
+              disabled={isSaving}
               value={draftDescription}
               onChange={(event) => setDraftDescription(event.target.value)}
               placeholder="Add a board description"
@@ -112,18 +134,30 @@ function BoardHeader({ title, description, onSave }) {
               {draftDescription.length}/50
             </p>
 
+            {/* Display backend or network errors */}
+            {saveError && (
+              <p role="alert" className="mt-2 text-sm text-[#DD524C]">
+                {saveError}
+              </p>
+            )}
+
+            {/* SAVE AND CANCEL BUTTONS */}
             <div className="mt-3 flex flex-wrap gap-3">
               <button
                 type="submit"
-                className="cursor-pointer rounded-full bg-[#3662E3] px-5 py-2 text-sm font-medium text-white"
+                disabled={isSaving}
+                className="cursor-pointer rounded-full bg-[#3662E3] px-5 py-2 text-sm font-medium text-white 
+                disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Save
+                {isSaving ? "Saving..." : "Save"}
               </button>
 
               <button
                 type="button"
                 onClick={handleCancel}
-                className="cursor-pointer rounded-full bg-[#E3E8EF] px-5 py-2 text-sm font-medium"
+                disabled={isSaving}
+                className="cursor-pointer rounded-full bg-[#E3E8EF] px-5 py-2 text-sm font-medium 
+                disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancel
               </button>

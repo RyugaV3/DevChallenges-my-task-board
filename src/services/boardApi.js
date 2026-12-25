@@ -12,7 +12,7 @@ async function request(endpoint, method = "GET", data) {
     method,
 
     // Include JSON headers only when sending data
-    headers: data !== undefined ? { "Content-Type": "application/JSON" } : {},
+    headers: data !== undefined ? { "Content-Type": "application/json" } : {},
 
     // Convert JavaScript objects into JSON
     body: data !== undefined ? JSON.stringify(data) : undefined,
