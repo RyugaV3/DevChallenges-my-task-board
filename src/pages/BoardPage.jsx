@@ -17,11 +17,13 @@ import {
 // Redux task operations — remaining local operations
 import { reorderTask } from "../features/tasks/tasksSlice";
 
+// import alias: reorderTask available in Redux (tasksSlice.js) & MongoDB (boardApi.js)
 import {
   updateBoard,
   createTask,
   updateTask,
   deleteTask,
+  reorderTask as saveTaskPosition,
 } from "../services/boardApi";
 
 function BoardPage() {
@@ -41,6 +43,12 @@ function BoardPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState(null);
+
+  // Track whether the gray card position is being saved
+  const [isReordering, setIsReordering] = useState(false);
+
+  // Store error messages if saving the position fails
+  const [reorderError, setReorderError] = useState("");
 
   // The permanent gray card does not count toward the 10-task limit
   const normalTaskCount = tasks.filter((task) => task.status !== "todo").length;
@@ -115,6 +123,52 @@ function BoardPage() {
     handleCloseModal();
   }
 
+  // FULLSTACK: Graycard Drag and Drop Persistence
+  async function handleDragEnd(event) {
+    // Ignore canceled drags and overlapping requests
+    if (event.canceled || isReordering) return;
+
+    const { source, target } = event.operation;
+
+    if (!isSortable(source) || !target) return;
+
+    const movingId = source.id;
+    const destinationIndex = source.index;
+
+    // Remember the previous position in case saving fails
+    const previousIndex = tasks.findIndex((task) => task.id === movingId);
+
+    // Protect against invalid or unnecessary operations
+    if (
+      previousIndex === -1 ||
+      tasks[previousIndex].status !== "todo" ||
+      !Number.isInteger(destinationIndex) ||
+      destinationIndex < 0 ||
+      destinationIndex >= tasks.length ||
+      previousIndex === destinationIndex
+    ) {
+      return;
+    }
+
+    setReorderError("");
+    setIsReordering(true);
+
+    // Immediately update the UI
+    dispatch(reorderTask({ movingId, destinationIndex }));
+
+    try {
+      // Save the new position into MongoDB
+      await saveTaskPosition(board.id, movingId, destinationIndex);
+    } catch {
+      // Restore the previous position if the request fails
+      dispatch(reorderTask({ movingId, destinationIndex: previousIndex }));
+
+      setReorderError("Unable to confirm the new position. Please try again.");
+    } finally {
+      setIsReordering(false);
+    }
+  }
+
   // ============================================================================
   // REDUX — Centralized state management using Redux Toolkit
   // ============================================================================
@@ -174,18 +228,18 @@ function BoardPage() {
   //   handleCloseModal();
   // }
 
-  // REDUCER Drag-end Handler: Dispatch move gray card ID to destination index
-  function handleDragEnd(event) {
-    if (event.canceled) return;
+  // // REDUCER Drag-end Handler: Dispatch move gray card ID to destination index
+  // function handleDragEnd(event) {
+  //   if (event.canceled) return;
 
-    const { source, target } = event.operation;
-    if (!isSortable(source) || !target) return;
+  //   const { source, target } = event.operation;
+  //   if (!isSortable(source) || !target) return;
 
-    const movingId = source.id;
-    const destinationIndex = source.index;
+  //   const movingId = source.id;
+  //   const destinationIndex = source.index;
 
-    dispatch(reorderTask({ movingId, destinationIndex }));
-  }
+  //   dispatch(reorderTask({ movingId, destinationIndex }));
+  // }
 
   // ============================================================================
   // REACT STATE — Local state management using useState
@@ -284,8 +338,20 @@ function BoardPage() {
           onSave={handleSaveBoard}
         />
 
+        {/* DRAG-AND-DROP ERROR */}
+        {reorderError && (
+          <p role="alert" className="mt-4 text-sm text-[#B42318]">
+            {reorderError}
+          </p>
+        )}
+
         <DragDropProvider onDragEnd={handleDragEnd}>
-          <div className="mt-10 flex flex-col gap-5">
+          {/* Temporarily prevents interaction with the task list while the position is being saved */}
+          <div
+            inert={isReordering}
+            aria-busy={isReordering}
+            className="mt-10 flex flex-col gap-5"
+          >
             {/* EDITABLE TASK LIST */}
             {tasks.map((task, index) => (
               <SortableTaskCard
