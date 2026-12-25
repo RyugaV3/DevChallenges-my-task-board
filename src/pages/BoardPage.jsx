@@ -9,16 +9,20 @@ import TaskModal from "../components/TaskModal";
 import { useState } from "react";
 
 import { useDispatch, useSelector } from "react-redux";
-import { updateBoardDetails } from "../features/board/boardSlice";
+import {
+  boardReceived,
+  updateBoardDetails,
+} from "../features/board/boardSlice";
+
+// Redux task operations — remaining local operations
+import { reorderTask } from "../features/tasks/tasksSlice";
 
 import {
-  addTask,
+  updateBoard,
+  createTask,
   updateTask,
   deleteTask,
-  reorderTask,
-} from "../features/tasks/tasksSlice";
-
-import { updateBoard } from "../services/boardApi";
+} from "../services/boardApi";
 
 function BoardPage() {
   //   Previous version: BoardPage held the board details locally.
@@ -64,6 +68,130 @@ function BoardPage() {
     setIsModalOpen(true);
   }
 
+  // ============================================================================
+  // FULLSTACK — Task CRUD Operations
+  // ============================================================================
+
+  // FULLSTACK: Create or update a task in MongoDB
+  async function handleSaveTask(taskData) {
+    let savedBoard;
+
+    if (selectedTask === null) {
+      // CREATE - Save a new task into the current board
+      savedBoard = await createTask(board.id, taskData);
+    } else {
+      // UPDATE - Modify an existing task
+      savedBoard = await updateTask(board.id, selectedTaskId, taskData);
+    }
+
+    // Synchronise Redux with MongoDB
+    dispatch(boardReceived(savedBoard));
+
+    handleCloseModal();
+  }
+
+  // FULLSTACK: Save to MongoDB and update Redux
+  async function handleSaveBoard(boardData) {
+    const savedBoard = await updateBoard(board.id, boardData);
+
+    // Synchronise Redux with MongoDB
+    dispatch(updateBoardDetails(savedBoard));
+  }
+
+  // FULLSTACK: Delete an existing task from MongoDB
+  async function handleDeleteTask() {
+    // Unsaved task
+    if (selectedTaskId === null) {
+      handleCloseModal();
+      return;
+    }
+
+    if (selectedTask?.status === "todo") return;
+
+    const savedBoard = await deleteTask(board.id, selectedTaskId);
+
+    dispatch(boardReceived(savedBoard));
+
+    handleCloseModal;
+  }
+
+  // ============================================================================
+  // REDUX — Centralized state management using Redux Toolkit
+  // ============================================================================
+
+  // // REDUCER Task Save Handler: Dispatch add or update
+  // function handleSaveTask(taskData) {
+  //   if (selectedTaskId === null) {
+  //     const newTask = {
+  //       ...taskData,
+  //       id: crypto.randomUUID(),
+  //     };
+
+  //     dispatch(addTask(newTask));
+  //   } else {
+  //     dispatch(updateTask({ id: selectedTaskId, taskData }));
+  //   }
+
+  //   handleCloseModal();
+  // }
+
+  // function handleDeleteTask() {
+  //   // New unsaved task
+  //   if (selectedTaskId === null) {
+  //     handleCloseModal();
+  //     return;
+  //   }
+
+  //   if (selectedTask?.status === "todo") {
+  //     return;
+  //   }
+
+  //   // Existing task: filter() creates a new array by keeping only the items where the callback returns true
+  //   setTasks((currentTasks) =>
+  //     currentTasks.filter((task) => task.id !== selectedTaskId),
+  //   );
+
+  //   handleCloseModal();
+  // }
+
+  // // REDUCER Board Save Handler: Dispatch updated title and description
+  // function handleSaveBoard(boardData) {
+  //   // setBoard(boardData); // previous version: updates local React state
+
+  //   dispatch(updateBoardDetails(boardData));
+  // }
+
+  // // REDUCER Task Delete Handler: Dispatch delete
+  // function handleDeleteTask() {
+  //   if (selectedTaskId === null) {
+  //     handleCloseModal();
+  //     return;
+  //   }
+
+  //   if (selectedTask?.status === "todo") return;
+
+  //   dispatch(deleteTask(selectedTaskId));
+  //   handleCloseModal();
+  // }
+
+  // REDUCER Drag-end Handler: Dispatch move gray card ID to destination index
+  function handleDragEnd(event) {
+    if (event.canceled) return;
+
+    const { source, target } = event.operation;
+    if (!isSortable(source) || !target) return;
+
+    const movingId = source.id;
+    const destinationIndex = source.index;
+
+    dispatch(reorderTask({ movingId, destinationIndex }));
+  }
+
+  // ============================================================================
+  // REACT STATE — Local state management using useState
+  // ============================================================================
+
+  // // STATE: Task Save Handler
   // function handleSaveTask(taskData) {
   //   if (selectedTaskId === null) {
   //     // CREATE NEW TASK
@@ -93,68 +221,7 @@ function BoardPage() {
   //   handleCloseModal();
   // }
 
-  // REDUCER Task Save Handler: Dispatch add or update
-  function handleSaveTask(taskData) {
-    if (selectedTaskId === null) {
-      const newTask = {
-        ...taskData,
-        id: crypto.randomUUID(),
-      };
-
-      dispatch(addTask(newTask));
-    } else {
-      dispatch(updateTask({ id: selectedTaskId, taskData }));
-    }
-
-    handleCloseModal();
-  }
-
-  // function handleDeleteTask() {
-  //   // New unsaved task
-  //   if (selectedTaskId === null) {
-  //     handleCloseModal();
-  //     return;
-  //   }
-
-  //   if (selectedTask?.status === "todo") {
-  //     return;
-  //   }
-
-  //   // Existing task: filter() creates a new array by keeping only the items where the callback returns true
-  //   setTasks((currentTasks) =>
-  //     currentTasks.filter((task) => task.id !== selectedTaskId),
-  //   );
-
-  //   handleCloseModal();
-  // }
-
-  // REDUCER Task Delete Handler: Dispatch delete
-  function handleDeleteTask() {
-    if (selectedTaskId === null) {
-      handleCloseModal();
-      return;
-    }
-
-    if (selectedTask?.status === "todo") return;
-
-    dispatch(deleteTask(selectedTaskId));
-    handleCloseModal();
-  }
-
-  // FULLSTACK: Save to MongoDB and update Redux
-  async function handleSaveBoard(boardData) {
-    const savedBoard = await updateBoard(board.id, boardData);
-
-    dispatch(updateBoardDetails(savedBoard));
-  }
-
-  // // REDUCER Board Save Handler: Dispatch updated title and description
-  // function handleSaveBoard(boardData) {
-  //   // setBoard(boardData); // previous version: updates local React state
-
-  //   dispatch(updateBoardDetails(boardData));
-  // }
-
+  // // STATE: Drag-end Handler
   // function handleDragEnd(event) {
   //   // A canceled drag should not change our task data
   //   if (event.canceled) {
@@ -206,19 +273,6 @@ function BoardPage() {
   //     return reorderedTasks;
   //   });
   // }
-
-  // REDUCER Drag-end Handler: Dispatch move gray card ID to destination index
-  function handleDragEnd(event) {
-    if (event.canceled) return;
-
-    const { source, target } = event.operation;
-    if (!isSortable(source) || !target) return;
-
-    const movingId = source.id;
-    const destinationIndex = source.index;
-
-    dispatch(reorderTask({ movingId, destinationIndex }));
-  }
 
   return (
     <main className="min-h-screen bg-[#F8FAFC] px-4 pt-16 pb-10">

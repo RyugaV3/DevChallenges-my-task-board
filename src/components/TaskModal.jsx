@@ -13,29 +13,67 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
   // Track whether the user has attempted to save
   const [hasAttemptedSave, setHasAttemptedSave] = useState(false);
 
+  // Track the current backend operation: "save", "delete", or null
+  const [pendingAction, setPendingAction] = useState(null);
+
+  // Store error messages from unsuccessful backend requests
+  const [requestError, setRequestError] = useState("");
+
+  // Derived state - determine whether a request is in progress
+  const isPending = pendingAction !== null;
+
   // Derived validation errors
   const titleError = hasAttemptedSave && !title.trim();
   const statusError = hasAttemptedSave && !isTodo && !status;
 
-  function handleSave() {
-    setHasAttemptedSave(true)
+  // SAVE - Validate task data and wait for the backend
+  async function handleSave() {
+    // Prevent duplicate requests
+    if (isPending) return;
+
+    setHasAttemptedSave(true);
+    setRequestError("");
 
     // Prevent saving invalid task data
     if (!title.trim() || (!isTodo && !status)) {
-      return
+      return;
     }
 
-    // New data
-    onSave({
-      title: title.trim(),
-      description: description.trim(),
-      icon,
-      status,
-    });
+    setPendingAction("save");
+
+    try {
+      await onSave({
+        title: title.trim(),
+        description: description.trim(),
+        icon,
+        status,
+      });
+    } catch {
+      setRequestError("Unable to save task. Please try again.");
+    } finally {
+      setPendingAction(null);
+    }
   }
 
+  // DELETE - Wait for the backend to remove an existing task
+  async function handleDelete() {
+    if (isPending) return;
+
+    setRequestError("");
+    setPendingAction("delete");
+
+    try {
+      await onDelete();
+    } catch {
+      setRequestError("Unable to delete task. Please try again");
+    } finally {
+      setPendingAction(null);
+    }
+  }
+
+  // CLEAR - Reset the gray task draft without saving
   function handleClear() {
-    // Reset draft only, save commit changes
+    setRequestError("");
     setTitle("Task To Do");
     setDescription("");
     setIcon("");
@@ -43,8 +81,13 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/20 p-4">
-      <section className="flex h-full w-full max-w-170 flex-col rounded-2xl bg-white p-6 shadow-xl">
-       
+      {/* Fieldset: HTML element used to group related form controls */}
+      <fieldset
+        disabled={isPending}
+        aria-label="Task details"
+        className="flex h-full w-full min-w-0 max-w-170 flex-col 
+        overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+      >
         {/* TASK MODAL HEADER */}
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">Task details</h2>
@@ -65,7 +108,6 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
 
         {/* MAIN CONTENT */}
         <div className="mt-6 flex flex-1 flex-col gap-5">
-          
           {/* TASK NAME */}
           <div>
             <label className="text-xs font-medium text-[#97A3B6]">
@@ -126,7 +168,6 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
               <p className="text-xs font-medium text-[#97A3B6]">Status</p>
 
               <div className="mt-2.5 grid grid-cols-2 gap-3">
-
                 {/* IN PROGRESS */}
                 <button
                   type="button"
@@ -230,27 +271,48 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
           )}
         </div>
 
+        {/* BACKEND REQUEST ERROR */}
+        {requestError && (
+          <p role="alert" className="mt-3 text-sm text-[#B42318]">
+            {requestError}
+          </p>
+        )}
+
         {/* DELETE AND SAVE BUTTONS */}
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
-            onClick={isTodo ? handleClear : onDelete}
-            className="flex items-center gap-2 rounded-full bg-[#97A3B6] px-5 py-2 text-sm font-medium text-white"
+            onClick={isTodo ? handleClear : handleDelete}
+            className="flex cursor-pointer items-center gap-2 
+            rounded-full bg-[#97A3B6] px-5 py-2 
+            text-sm font-medium text-white
+            disabled:cursor-not-allowed disabled:opacity-60
+            "
           >
-            <span>{isTodo ? "Clear" : "Delete"}</span>
+            <span>
+              {isTodo
+                ? "Clear"
+                : pendingAction === "delete"
+                  ? "Deleting..."
+                  : "Delete"}
+            </span>
             <img src="/resources/Trash.svg" alt="" className="size-5" />
           </button>
 
           <button
             type="button"
             onClick={handleSave}
-            className="flex items-center gap-2 rounded-full bg-[#3662E3] px-5 py-2 text-sm font-medium text-white"
+            className="flex cursor-pointer items-center gap-2 
+            rounded-full bg-[#3662E3] px-5 py-2 
+            text-sm font-medium text-white
+            disabled:cursor-not-allowed disabled:opacity-60
+            "
           >
             <span>Save</span>
             <img src="/resources/Done_round.svg" alt="" className="size-5" />
           </button>
         </div>
-      </section>
+      </fieldset>
     </div>
   );
 }
