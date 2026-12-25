@@ -308,7 +308,7 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
             disabled:cursor-not-allowed disabled:opacity-60
             "
           >
-            <span>Save</span>
+            <span>{pendingAction === "save" ? "Saving..." : "Save"}</span>
             <img src="/resources/Done_round.svg" alt="" className="size-5" />
           </button>
         </div>

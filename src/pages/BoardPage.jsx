@@ -76,7 +76,7 @@ function BoardPage() {
   async function handleSaveTask(taskData) {
     let savedBoard;
 
-    if (selectedTask === null) {
+    if (selectedTaskId === null) {
       // CREATE - Save a new task into the current board
       savedBoard = await createTask(board.id, taskData);
     } else {
@@ -112,7 +112,7 @@ function BoardPage() {
 
     dispatch(boardReceived(savedBoard));
 
-    handleCloseModal;
+    handleCloseModal();
   }
 
   // ============================================================================
