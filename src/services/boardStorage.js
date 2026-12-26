@@ -7,7 +7,7 @@
 import initialTasks from "../features/tasks/initialTasks.js";
 
 // Identify storage entries belonging to My Task Board
-const STORAGE_PREFIX = "my-task-board";
+const STORAGE_PREFIX = "my-task-board:";
 
 // Generate a unique storage key for each board
 // Key-value storage mechanism: my-task-board:123, my-task-board:456
@@ -53,13 +53,13 @@ export async function createBoard() {
     id: crypto.randomUUID(),
     title: "My Task Board",
     description: "Tasks to keep organised",
-  };
 
-  // Generate independent tasks with unique IDs
-  tasks: initialTasks.map((task) => ({
-    ...task,
-    id: crypto.randomUUID(),
-  }));
+    // Generate independent tasks with unique IDs
+    tasks: initialTasks.map((task) => ({
+      ...task,
+      id: crypto.randomUUID(),
+    })),
+  };
   return saveBoard(board);
 }
 
@@ -114,7 +114,7 @@ const allowedStatuses = ["progress", "completed", "wontdo"];
 export async function createTask(boardId, taskData) {
   const board = readBoard(boardId);
 
-  const { title, description, icon = "", status } = taskData ?? {};
+  const { title, description = "", icon = "", status } = taskData ?? {};
 
   if (typeof title !== "string" || !title.trim()) {
     throw new Error("A task title is required.");
@@ -216,7 +216,7 @@ export async function updateTask(boardId, taskId, taskData) {
 export async function deleteTask(boardId, taskId) {
   const board = readBoard(boardId);
 
-  const task = board.task.find((item) => item.id === taskId);
+  const task = board.tasks.find((item) => item.id === taskId);
 
   if (!task) {
     throw new Error("Task not found");
