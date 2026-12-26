@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
 
+// Default prop values are used when omitted or undefined.
+// The JSX ternary evaluates the current value, not the default assignment.
+// Props that will be supplied - default values are not used in JSX ternary below.
 function ErrorScreen({ title, message, showCreateBoardButton = false }) {
   // Reload the current URL and retry the operation
   function handleRetry() {
-    window.location.reload(); // Browser refresh 
+    window.location.reload(); // Browser refresh
   }
 
   const buttonStyle = `
