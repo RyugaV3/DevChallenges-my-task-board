@@ -59,8 +59,8 @@ const router = createBrowserRouter([
     element: (
       <ErrorScreen
         title="Page not found"
-        message="The page your are looking for does not exist."
-        createNewBoard
+        message="The page you are looking for does not exist."
+        showCreateBoardButton={true}
       />
     ),
   },

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-function ErrorScreen({ title, message, createNewBoard = false }) {
+function ErrorScreen({ title, message, showCreateBoardButton = false }) {
   // Reload the current URL and retry the operation
   function handleRetry() {
     window.location.reload(); // Browser refresh 
@@ -27,7 +27,7 @@ function ErrorScreen({ title, message, createNewBoard = false }) {
         </div>
 
         {/* RECOVERY ACTION */}
-        {createNewBoard ? (
+        {showCreateBoardButton ? (
           <Link to="/" replace className={buttonStyle}>
             Create new board
           </Link>

@@ -21,7 +21,7 @@ function BoardRouteError({ isCreating = false }) {
       <ErrorScreen
         title="Invalid board link"
         message="The board link is invalid. Please check the URL."
-        createNewBoard
+        showCreateBoardButton={true}
       />
     );
   }
@@ -32,7 +32,7 @@ function BoardRouteError({ isCreating = false }) {
       <ErrorScreen
         title="Board not found"
         message="The board you are looking for does not exist."
-        createNewBoard
+        showCreateBoardButton={true}
       />
     );
   }
