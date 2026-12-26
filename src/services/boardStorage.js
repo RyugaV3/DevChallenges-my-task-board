@@ -231,3 +231,41 @@ export async function deleteTask(boardId, taskId) {
 
   return saveBoard(board);
 }
+
+// REORDER — Update the permanent gray task position
+export async function reorderTask(boardId, taskId, destinationIndex) {
+  const board = readBoard(boardId);
+
+  if (!Number.isInteger(destinationIndex) || destinationIndex < 0) {
+    throw new Error("Destination index must be a non-negative ingeter.");
+  }
+
+  const currentIndex = board.tasks.findIndex((task) => task.id === taskId);
+
+  // Prevent reordering a nonexistent task
+  if (currentIndex === -1) {
+    throw new Error("Task not found.");
+  }
+
+  // Only the permanent gray task can be reordered
+  if (board.tasks[currentIndex].status !== "todo") {
+    throw new Error("Only the gray task can be reordered.");
+  }
+
+  // Prevent moving beyond the available task positions
+  if (destinationIndex >= board.tasks.length) {
+    throw new Error("Destination index is out of bounds.");
+  }
+
+  if (currentIndex === destinationIndex) {
+    return board;
+  }
+
+  // Remove the gray task from its current position
+  const [movingTask] = board.tasks.splice(currentIndex, 1);
+
+  // Insert the gray task at its new position
+  board.tasks.splice(destinationIndex, 0, movingTask);
+
+  return saveBoard(board);
+}
