@@ -17,6 +17,7 @@ import {
 // Redux task operations — remaining local operations
 import { reorderTask } from "../features/tasks/tasksSlice";
 
+// Shared service — MongoDB or sessionStorage
 // import alias: reorderTask available in Redux (tasksSlice.js) & MongoDB (boardApi.js)
 import {
   updateBoard,
@@ -24,7 +25,7 @@ import {
   updateTask,
   deleteTask,
   reorderTask as saveTaskPosition,
-} from "../services/boardApi";
+} from "../services/boardService";
 
 function BoardPage() {
   //   Previous version: BoardPage held the board details locally.

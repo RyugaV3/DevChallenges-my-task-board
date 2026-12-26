@@ -9,7 +9,7 @@ import BoardRouteError from "./components/BoardRouteError";
 
 import { store } from "./app/store";
 import { boardReceived } from "./features/board/boardSlice";
-import { createBoard, getBoard } from "./services/boardApi";
+import { createBoard, getBoard } from "./services/boardService";
 
 // Retrieve an existing board before rendering BoardPage
 // Loader: React Router feature to retrieve data before rendering route component

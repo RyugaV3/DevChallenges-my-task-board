@@ -237,7 +237,7 @@ export async function reorderTask(boardId, taskId, destinationIndex) {
   const board = readBoard(boardId);
 
   if (!Number.isInteger(destinationIndex) || destinationIndex < 0) {
-    throw new Error("Destination index must be a non-negative ingeter.");
+    throw new Error("Destination index must be a non-negative integer.");
   }
 
   const currentIndex = board.tasks.findIndex((task) => task.id === taskId);
