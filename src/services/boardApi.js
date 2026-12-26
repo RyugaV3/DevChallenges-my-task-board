@@ -7,22 +7,34 @@ async function request(endpoint, method = "GET", data) {
     throw new Error("API URL is not configured.");
   }
 
-  // Send HTTP request to the backend
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    method,
+  let response;
 
-    // Include JSON headers only when sending data
-    headers: data !== undefined ? { "Content-Type": "application/json" } : {},
+  try {
+    // Send HTTP request to the backend
+    response = await fetch(`${API_URL}${endpoint}`, {
+      method,
 
-    // Convert JavaScript objects into JSON
-    body: data !== undefined ? JSON.stringify(data) : undefined,
-  });
+      // Include JSON headers only when sending data
+      headers: data !== undefined ? { "Content-Type": "application/json" } : {},
+
+      // Convert JavaScript objects into JSON
+      body: data !== undefined ? JSON.stringify(data) : undefined,
+    });
+  } catch (cause) {
+    // The request failed before receiving an HTTP response
+    const error = new Error("Unable to connect to the server.", { cause });
+
+    error.code = "NETWORK_ERROR";
+
+    throw error;
+  }
 
   // Convert the JSON response into a JavaScript object
   const result = await response.json();
 
   if (!response.ok) {
     const error = new Error(result.message || "Request failed.");
+
     error.status = response.status;
 
     throw error;

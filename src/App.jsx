@@ -3,6 +3,10 @@
 import { createBrowserRouter, RouterProvider, replace } from "react-router-dom";
 import BoardPage from "./pages/BoardPage";
 
+import LoadingScreen from "./components/LoadingScreen";
+import ErrorScreen from "./components/ErrorScreen";
+import BoardRouteError from "./components/BoardRouteError";
+
 import { store } from "./app/store";
 import { boardReceived } from "./features/board/boardSlice";
 import { createBoard, getBoard } from "./services/boardApi";
@@ -36,19 +40,29 @@ const router = createBrowserRouter([
   {
     path: "/",
     loader: createBoardLoader,
-    hydrateFallbackElement: <p>Creating board...</p>,
-    errorElement: <p>Unable to create board.</p>,
+
+    hydrateFallbackElement: <LoadingScreen message="Creating board..." />,
+
+    errorElement: <BoardRouteError isCreating />, // Board creation errors
   },
   {
     path: "/board/:boardId",
     element: <BoardPage />,
     loader: boardLoader,
-    hydrateFallbackElement: <p>Loading board...</p>,
-    errorElement: <p>Unable to load board.</p>,
+
+    hydrateFallbackElement: <LoadingScreen />,
+
+    errorElement: <BoardRouteError />, // Board retrieval errors
   },
   {
     path: "*",
-    element: <h1>Page not found</h1>,
+    element: (
+      <ErrorScreen
+        title="Page not found"
+        message="The page your are looking for does not exist."
+        createNewBoard
+      />
+    ),
   },
 ]);
 
