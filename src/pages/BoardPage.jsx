@@ -164,7 +164,7 @@ function BoardPage() {
       // Restore the previous position if the request fails
       dispatch(reorderTask({ movingId, destinationIndex: previousIndex }));
 
-      setReorderError("Unable to confirm the new position. Please try again.");
+      setReorderError("We couldn't save the new task position. Please try again.");
     } finally {
       setIsReordering(false);
     }

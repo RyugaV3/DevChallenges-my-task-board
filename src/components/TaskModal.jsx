@@ -49,7 +49,7 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
         status,
       });
     } catch {
-      setRequestError("Unable to save task. Please try again.");
+      setRequestError("We couldn't save your task. Please try again.");
     } finally {
       setPendingAction(null);
     }
@@ -65,7 +65,7 @@ function TaskModal({ task, onClose, onSave, onDelete }) {
     try {
       await onDelete();
     } catch {
-      setRequestError("Unable to delete task. Please try again");
+      setRequestError("We couldn't delete your task. Please try again.");
     } finally {
       setPendingAction(null);
     }

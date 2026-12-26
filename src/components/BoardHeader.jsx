@@ -54,7 +54,7 @@ function BoardHeader({ title, description, onSave }) {
       });
       setIsEditing(false);
     } catch {
-      setSaveError("Unable to save board. Please try again.");
+      setSaveError("We couldn't save your board. Please try again.");
     } finally {
       setIsSaving(false);
     }

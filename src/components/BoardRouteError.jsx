@@ -31,7 +31,7 @@ function BoardRouteError({ isCreating = false }) {
     return (
       <ErrorScreen
         title="Board not found"
-        message="The board you are looking for does not exist."
+        message="We couldn't find this board. Check your link or create a new board."
         showCreateBoardButton={true}
       />
     );
