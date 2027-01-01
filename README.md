@@ -47,22 +47,30 @@ a default title, a description and four initial task cards.
 
 ### Draggable Priority Card
 
-The original challenge design includes a grey task card without a
-corresponding status option in the task editing panel.
+The grey **Task To Do** card is a custom enhancement to the
+original challenge design.
 
-To preserve the simplicity of the original interface, the grey card
-was given a distinct purpose as a permanent, reusable priority card.
-Its position on the board allows users to indicate importance without
-relying on a fixed task name or introducing another task status.
+#### Design Considerations
 
-| Action | How to Use |
+The original design includes a grey task card but provides no
+corresponding status option to recreate it if deleted.
+
+Since regular tasks already serve everyday task management needs,
+the grey card was designed as a permanent, reusable priority card
+that can be cleared instead of deleted.
+
+As users can rename the card, its purpose is defined by its
+behaviour rather than its title. Drag-and-drop functionality
+allows users to indicate its priority through its position on
+the board without introducing additional buttons or statuses.
+
+#### How to Use
+
+| Action | Instructions |
 | --- | --- |
 | Edit | Click or tap the grey card. |
-| Reorder | Hold the six-dot handle beside "You can drag me!", drag vertically and release at the desired position. |
+| Reorder | Hold the six-dot handle beside "You can drag me!", drag vertically and release. |
 | Clear | Open the editing panel, select Clear and then Save. |
-
-If saving a new position fails, the card automatically returns to
-its previous position.
 
 ## Built With
 
@@ -347,14 +355,25 @@ before generating the production build.
 
 </details>
 
-## AI Collaboration
+## AI-Assisted Learning and Development
 
-This project was developed with the assistance of ChatGPT as a
-programming tutor and collaborative development tool, supporting
-conceptual explanations, architectural discussions, implementation
-examples, debugging and code reviews. The learning process emphasised
-understanding design decisions and applying programming concepts
-through hands-on development.
+This project was developed through a collaborative learning approach,
+with ChatGPT serving as a programming tutor and development assistant.
+
+ChatGPT provided conceptual explanations, implementation examples,
+architectural suggestions, debugging assistance and code reviews.
+
+The developer actively guided the development process by questioning
+suggested solutions, tracing how the code works, proposing alternative
+designs and making implementation decisions through hands-on coding,
+testing and refinement.
+
+Features such as the draggable priority card and dual storage modes
+were shaped through discussions, evaluation of alternatives and
+independent design decisions.
+
+The collaboration focused on developing practical programming skills
+and independent problem-solving through guided learning.
 
 ## Acknowledgements
 
