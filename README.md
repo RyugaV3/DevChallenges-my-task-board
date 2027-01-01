@@ -377,8 +377,12 @@ and independent problem-solving through guided learning.
 
 ## Acknowledgements
 
-- [devChallenges](https://devchallenges.io/) — Original challenge
-  requirements, design references and supplied assets.
+Special thanks to [devChallenges](https://devchallenges.io/)
+for providing the original project requirements, design references
+and visual assets that served as the foundation for this application.
+
+Additional features, interaction design decisions and implementation
+choices were developed beyond the original challenge requirements.
 
 ---
 
